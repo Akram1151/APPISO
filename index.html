@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Receptes</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #0b1220;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --primary: #22d3ee;
+      --primary-2: #06b6d4;
+      --ring: rgba(34,211,238,0.35);
+      --accent: #a78bfa;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(34,211,238,0.15), transparent 50%),
+                  radial-gradient(900px 500px at 90% 0%, rgba(167,139,250,0.12), transparent 55%),
+                  var(--bg);
+    }
+    .container {
+      max-width: 980px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: .5px;
+    }
+    .panel {
+      background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.04);
+      border-radius: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+    .form {
+      padding: 20px;
+    }
+    .form h2 { margin-top: 0; font-size: 18px; }
+
+    label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+    input[type="text"], textarea {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(17,24,39,0.55);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--ring); }
+
+    .actions { margin-top: 16px; display: flex; gap: 10px; }
+    button {
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: linear-gradient(180deg, var(--primary) 0%, var(--primary-2) 100%); color: #062329; }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,0.12); }
+
+    .list {
+      padding: 16px;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 28px 10px;
+    }
+
+    .recipe {
+      margin: 8px 0 12px;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(17,24,39,0.55);
+    }
+    details { background: transparent; }
+    summary {
+      list-style: none;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    .title { font-weight: 600; }
+    .caret { opacity: .8; transition: transform .2s ease; }
+    details[open] .caret { transform: rotate(90deg); }
+
+    .recipe-body { padding: 0 16px 14px; }
+    .section-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin: 8px 0; }
+    ul, ol { margin: 6px 0 12px 18px; }
+    li { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🍳 Receptes</h1>
+    </header>
+
+    <div class="grid">
+      <section class="panel form">
+        <h2>Afegir recepta</h2>
+        <label for="title">Títol</label>
+        <input id="title" type="text" placeholder="Ex: Truita de patates" />
+
+        <label for="ingredients">Ingredients (un per línia)</label>
+        <textarea id="ingredients" placeholder="4 ous\n2 patates\nOli\nSal"></textarea>
+
+        <label for="steps">Passos (un per línia)</label>
+        <textarea id="steps" placeholder="Pelar i tallar les patates\nFregir fins que estiguin tendres\nBatre ous i barrejar\nQuallar a la paella"></textarea>
+
+        <div class="actions">
+          <button class="btn-primary" onclick="addRecipe()">Guardar recepta</button>
+          <button class="btn-ghost" onclick="resetForm()">Netejar</button>
+        </div>
+      </section>
+
+      <section class="panel list">
+        <div id="list-root"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    async function fetchRecipes() {
+      const res = await fetch('/recipes');
+      return await res.json();
+    }
+
+    function normalizeLines(text) {
+      return text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    }
+
+    async function addRecipe() {
+      const title = document.getElementById('title').value.trim();
+      const ingredients = normalizeLines(document.getElementById('ingredients').value);
+      const steps = normalizeLines(document.getElementById('steps').value);
+
+      if (!title) { alert('Cal un títol.'); return; }
+
+      const res = await fetch('/recipes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, ingredients, steps })
+      });
+
+      if (!res.ok) {
+        alert('No s\'ha pogut guardar la recepta.');
+        return;
+      }
+
+      resetForm();
+      await renderList();
+    }
+
+    function resetForm() {
+      document.getElementById('title').value = '';
+      document.getElementById('ingredients').value = '';
+      document.getElementById('steps').value = '';
+    }
+
+    function recipeItem(recipe) {
+      const ing = (recipe.ingredients || []).map(i => `<li>${escapeHtml(i)}</li>`).join('');
+      const stp = (recipe.steps || []).map(s => `<li>${escapeHtml(s)}</li>`).join('');
+
+      return `
+        <article class="recipe">
+          <details>
+            <summary>
+              <span class="title">${escapeHtml(recipe.title)}</span>
+              <span class="caret">▶</span>
+            </summary>
+            <div class="recipe-body">
+              <div class="section-title">Ingredients</div>
+              ${ing ? `<ul>${ing}</ul>` : '<div class="empty">(Sense ingredients)</div>'}
+              <div class="section-title">Passos</div>
+              ${stp ? `<ol>${stp}</ol>` : '<div class="empty">(Sense passos)</div>'}
+            </div>
+          </details>
+        </article>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return (str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    async function renderList() {
+      const root = document.getElementById('list-root');
+      const items = await fetchRecipes();
+      if (!items.length) {
+        root.innerHTML = '<div class="empty">Encara no hi ha receptes. Afegeix-ne una! 🍽️</div>';
+      } else {
+        root.innerHTML = items.map(recipeItem).join('');
+      }
+    }
+
+    window.addEventListener('load', renderList);
+  </script>
+</body>
+</html>
